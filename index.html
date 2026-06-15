@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ôn tập Tối ưu hóa - AI chấm bài</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f4;
+      --panel: #ffffff;
+      --ink: #17211c;
+      --muted: #64706b;
+      --line: #d8ded8;
+      --brand: #116b63;
+      --brand-strong: #0b4d47;
+      --gold: #a66b12;
+      --rose: #9b2f4b;
+      --blue: #315f9c;
+      --soft: #edf5f3;
+      --warn: #fff7e6;
+      --danger: #fbecef;
+      --ok: #e8f6ec;
+      --shadow: 0 10px 30px rgba(25, 36, 31, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      background: var(--brand);
+      color: #fff;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+
+    button:hover {
+      background: var(--brand-strong);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--brand);
+      border: 1px solid var(--line);
+    }
+
+    .ghost:hover {
+      background: var(--soft);
+    }
+
+    .api-gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .gate-panel {
+      width: min(560px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .gate-panel h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .gate-panel p {
+      margin: 0 0 20px;
+      color: var(--muted);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    input[type="password"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-block h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .brand-block span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 280px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      min-height: 0;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: #fbfcfa;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .sidebar h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .filter-btn {
+      padding: 8px 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .filter-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .exam-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .exam-tab {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      border-radius: var(--radius);
+    }
+
+    .exam-tab:hover,
+    .exam-tab.active {
+      background: var(--soft);
+      border-color: #9bc7c2;
+    }
+
+    .exam-tab strong {
+      font-size: 14px;
+    }
+
+    .exam-tab small {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: var(--soft);
+      color: var(--brand-strong);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.generated {
+      background: #fff2d9;
+      color: var(--gold);
+    }
+
+    .badge.original {
+      background: #eaf0fb;
+      color: var(--blue);
+    }
+
+    .badge.exercise {
+      background: #f9e8ef;
+      color: var(--rose);
+    }
+
+    .main {
+      padding: 22px;
+      overflow: auto;
+    }
+
+    .exam-head {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+      max-width: 1120px;
+    }
+
+    .exam-head h2 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .exam-meta {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 1120px;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 14px;
+      max-width: 1120px;
+    }
+
+    .question-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .question-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .question-title {
+      display: grid;
+      gap: 6px;
+    }
+
+    .question-title h3 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .question-text {
+      white-space: pre-wrap;
+      margin: 10px 0 14px;
+      font-size: 15px;
+    }
+
+    .answer-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px dashed #b8c6bf;
+      background: #fbfcfa;
+      border-radius: var(--radius);
+    }
+
+    .file-row input {
+      max-width: 330px;
+    }
+
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .question-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfa;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--brand-strong);
+    }
+
+    pre {
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #10201d;
+      color: #eff7f4;
+      padding: 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+    }
+
+    .result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px solid #cddbd2;
+      background: var(--ok);
+      display: grid;
+      gap: 8px;
+    }
+
+    .result.weak {
+      background: var(--warn);
+      border-color: #ead4a6;
+    }
+
+    .result.bad {
+      background: var(--danger);
+      border-color: #e8bcc6;
+    }
+
+    .result h4 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .result ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .source-grid img {
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .empty {
+      padding: 20px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 920px) {
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        min-width: 0;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        max-height: 45vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="api-gate" id="apiGate">
+    <form class="gate-panel" id="apiKeyForm">
+      <h1>Ôn tập Tối ưu hóa</h1>
+      <p>Nhập Google Gemini API key để chấm bài tự luận hoặc ảnh bài làm. API key chỉ giữ trong bộ nhớ tab hiện tại.</p>
+      <label class="field">
+        API key
+        <input type="password" id="apiKeyInput" autocomplete="off" required placeholder="AIza...">
+      </label>
+      <button type="submit">Vào trang làm bài</button>
+    </form>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+    <header class="topbar">
+      <div class="brand-block">
+        <h1>Ôn tập Tối ưu hóa</h1>
+        <span>Đề gốc từ file/ảnh + 20 đề tạo thêm + AI đọc ảnh và chấm bài</span>
+      </div>
+      <div class="top-actions">
+        <select id="modelSelect" aria-label="Chọn model Gemini"></select>
+        <button class="ghost" type="button" id="lockButton">Khóa API</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h2>Danh sách đề</h2>
+        <input type="search" id="examSearch" placeholder="Tìm đề, chủ đề, nguồn">
+        <div class="filters" role="group" aria-label="Lọc đề">
+          <button type="button" class="filter-btn active" data-filter="all">Tất cả</button>
+          <button type="button" class="filter-btn" data-filter="original">Đề gốc</button>
+          <button type="button" class="filter-btn" data-filter="generated">Tạo thêm</button>
+        </div>
+        <div class="exam-list" id="examList"></div>
+      </aside>
+
+      <main class="main" id="main"></main>
+    </div>
+  </div>
+
+  <script>
+    let GOOGLE_API_KEY = "";
+
+    const GOOGLE_MODELS = [
+      { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
+      { id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite" },
+      { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash" }
+    ];
+
+    const COURSE_KNOWLEDGE = [
+      "Môn Tối ưu hóa gồm tối ưu tổ hợp và tối ưu liên tục. Bài toán tối ưu có dạng f(x) -> max/min với x thuộc tập phương án chấp nhận được X.",
+      "Mô hình hóa vận trù học gồm xác định bài toán, quan sát hệ thống, xây dựng mô hình toán học, chọn phương pháp giải, biểu diễn kết quả, triển khai và đánh giá.",
+      "Tối ưu tổ hợp có tập trạng thái hữu hạn; các phương pháp chính gồm heuristic cấu trúc, tìm kiếm địa phương, GA, ACO, memetic algorithm.",
+      "Heuristic cấu trúc xây dựng lời giải tuần tự không quay lui; quy tắc heuristic quyết định chất lượng lời giải.",
+      "Tìm kiếm địa phương/leo đồi bắt đầu từ lời giải khả thi, xét lân cận và nhận bước cải thiện. Chiến lược tốt nhất xét toàn bộ lân cận; chiến lược tốt hơn nhận phương án cải thiện đầu tiên.",
+      "GA cần mã hóa nhiễm sắc thể, quần thể, hàm thích nghi, chọn lọc, lai ghép, đột biến, tham số pc/pm/kích thước quần thể/điều kiện dừng.",
+      "ACO xây dựng lời giải bằng nhiều kiến nhân tạo. Xác suất chọn bước tỉ lệ với tau^alpha * eta^beta. Mùi bay hơi theo rho và được tăng trên thành phần thuộc lời giải tốt.",
+      "Quy hoạch tuyến tính có hàm mục tiêu và ràng buộc tuyến tính. Nghiệm tối ưu hữu hạn, nếu có, đạt tại điểm cực biên. Phương pháp đồ thị xét các đỉnh; đơn hình dùng bảng và Delta_j = c_j - z_j.",
+      "Đưa QHTT về chính tắc bằng biến bù, biến thừa, đổi biến không dương hoặc biến tự do thành hiệu hai biến không âm.",
+      "Đối ngẫu: Max với Ax <= b, x >= 0 chuyển thành Min b^T y với A^T y >= c, y >= 0. Luôn có z(x) <= u(y); nếu bằng nhau thì cùng tối ưu.",
+      "Tối ưu phi tuyến phân biệt tối ưu toàn cục và địa phương. Điểm dừng có gradient bằng 0. Hessian dùng để phân loại cực trị địa phương.",
+      "Lagrange dùng cho ràng buộc đẳng thức. Hàm phạt chuyển bài toán có ràng buộc về bài toán không ràng buộc bằng cách cộng phần phạt vi phạm.",
+      "Gradient descent cập nhật x(k+1)=x(k)-alpha_k grad f(x(k)); alpha ảnh hưởng tốc độ hội tụ và dao động.",
+      "Monte Carlo sinh điểm ngẫu nhiên trong miền giới nội và giữ điểm có giá trị tốt nhất; kết quả có tính ngẫu nhiên.",
+      "Tối ưu đa mục tiêu dùng khái niệm Pareto: không thể cải thiện một mục tiêu mà không làm xấu ít nhất một mục tiêu khác. Cách xử lý gồm đưa mục tiêu phụ vào ràng buộc hoặc dùng trọng số."
+    ].join("\n");
+
+    const ORIGINAL_EXAMS = [
+      {
+        id: "ORG-2025-2026-HK1",
+        title: "Đề gốc - Học kì 1 năm học 2025-2026",
+        label: "Đề gốc",
+        sourceFile: "opt01.jpg",
+        sourceImages: ["opt01.jpg"],
+        tags: ["Pareto", "hàm phạt", "tô màu đồ thị", "đồ thị", "đơn hình"],
+        questions: [
+          {
+            kind: "theory",
+            points: 1.5,
+            text: "Đưa ra cách chuyển bài toán tối ưu có ràng buộc về bài toán không ràng buộc. Lấy ví dụ.",
+            reference: "Nêu tư tưởng hàm phạt hoặc Lagrange. Với hàm phạt: chuyển ràng buộc g_j(x)<=0, h_i(x)=0 thành M(x,beta)=f(x)+(1/beta)*phi(x), phi gồm max(0,g_j)^2 và h_i^2. Ví dụ min x^2, x>=1 thành min x^2+(1/beta)max(0,1-x)^2."
+          },
+          {
+            kind: "theory",
+            points: 1.5,
+            text: "Tối ưu Pareto là gì? Trình bày một số giải pháp cho bài toán tối ưu đa mục tiêu. Lấy ví dụ.",
+            reference: "Định nghĩa Pareto: không tồn tại nghiệm khác làm ít nhất một mục tiêu tốt hơn và không mục tiêu nào kém hơn. Cách giải: chọn mục tiêu chính, đưa mục tiêu phụ vào ràng buộc; hoặc tổng trọng số các mục tiêu; cũng có thể tìm tập Pareto."
+          },
+          {
+            kind: "design",
+            points: 3,
+            text: "Thiết kế một thuật toán cho bài toán tô màu đồ thị. Cụ thể, cho đơn đồ thị, hãy tô màu các đỉnh với ít màu nhất sao cho hai đỉnh có cạnh nối thì không tô cùng màu.",
+            reference: "Có thể thiết kế heuristic bậc lớn nhất, DSATUR, local search hoặc GA. Cần nêu biểu diễn màu cho từng đỉnh, tiêu chí ít màu và không xung đột, quy tắc chọn đỉnh/màu, xử lý xung đột, điều kiện dừng."
+          },
+          {
+            kind: "exercise",
+            points: 4,
+            text: "Cho hệ tuyến tính: Max z = 4x + 6y, x + y <= 12, x + 2y <= 20, 0 <= x <= 10, 0 <= y <= 10. 1) Giải hệ bằng phương pháp đồ thị. 2) Giải hệ bằng phương pháp bảng đơn hình.",
+            reference: "Các điểm cực biên đáng xét: (0,0), (10,0), (10,2), (4,8), (0,10). Giá trị z lần lượt 0, 40, 52, 64, 60. Nghiệm tối ưu đồ thị là (4,8), z=64. Với đơn hình, thêm biến bù cho bốn ràng buộc và xoay đến cơ sở tối ưu tương ứng."
+          }
+        ]
+      },
+      {
+        id: "ORG-CLC-2021-2022",
+        title: "Đề gốc - Học kì 2 năm học 2021-2022 hệ CLC",
+        label: "Đề gốc",
+        sourceFile: "de-thi-toi-uu-hoa-clc-ky-2-nam-hoc-2021-2022-uet-791.pdf",
+        sourceImages: ["extracted_exam_images/de_thi_toi_uu_hoa_clc_ky_2_nam_hoc_2021_2022_uet_791_p1_img1.jpg"],
+        tags: ["GA", "Pareto", "quy hoạch tuyến tính", "đơn hình"],
+        questions: [
+          {
+            kind: "theory",
+            points: 3,
+            text: "Trình bày thuật toán di truyền. Lấy ví dụ.",
+            reference: "Nêu GA mô phỏng tiến hóa: mã hóa nhiễm sắc thể, khởi tạo quần thể, hàm thích nghi, chọn lọc, lai ghép, đột biến, đánh giá, lưu cá thể tốt nhất, điều kiện dừng. Ví dụ TSP dùng hoán vị thành phố hoặc tô màu đồ thị dùng vector màu."
+          },
+          {
+            kind: "theory",
+            points: 2.5,
+            text: "Trình bày bài toán tối ưu đa mục tiêu? Lời giải tối ưu theo Pareto như thế nào? Các cách tiếp cận tối ưu đa mục tiêu mà em biết?",
+            reference: "Nêu bài toán max f_i(x), x thuộc X. Định nghĩa Pareto. Cách tiếp cận: mục tiêu chính + ràng buộc cho mục tiêu phụ; tổng trọng số; phân tích tập Pareto."
+          },
+          {
+            kind: "exercise",
+            points: 4.5,
+            text: "Cho hệ tuyến tính: Max z = 2x + 3y; -x + 2y <= 10; 2x + y <= 30; x + 3y <= 60; x >= 0; y >= 0. 1) Giải bằng phương pháp đồ thị. 2) Giải bằng phương pháp bảng đơn hình.",
+            reference: "Điểm cực biên khả thi gồm (0,0), (0,5), (10,10), (15,0). Giá trị z: 0, 15, 50, 30. Nghiệm tối ưu là (10,10), z=50. Đơn hình: thêm biến bù cho ba ràng buộc và xoay tới cơ sở chứa x,y tại nghiệm tương ứng."
+          }
+        ]
+      },
+      {
+        id: "ORG-2022-2023-DE1",
+        title: "Đề gốc - Đề số 1 học kì 2 năm học 2022-2023",
+        label: "Đề gốc",
+        sourceFile: "de-thi-toi-uu-hoa-de-so-1-ky-2-nam-hoc-2022-2023-uet-792.pdf",
+        sourceImages: [
+          "extracted_exam_images/rotated/de_thi_toi_uu_hoa_de_so_1_ky_2_nam_hoc_2022_2023_uet_792_p1_img1_rot.jpg",
+          "extracted_exam_images/rotated/de_thi_toi_uu_hoa_de_so_1_ky_2_nam_hoc_2022_2023_uet_792_p2_img1_rot.jpg"
+        ],
+        tags: ["mô hình hóa", "tồn kho", "đối ngẫu", "độ nhạy", "quy hoạch nguyên", "metaheuristic"],
+        questions: [
+          {
+            kind: "exercise",
+            points: 2,
+            text: "Công ty FIT-UET sản xuất xe đạp cho trẻ em. Dự báo doanh số theo đơn vị nghìn chiếc trong 12 tháng là: 30, 15, 15, 25, 33, 40, 45, 45, 26, 14, 25, 30. Năng lực sản xuất thường là 30.000 xe/tháng. Có thể sản xuất thêm giờ với chi phí 3,2 triệu/xe thay vì 3 triệu/xe. Tồn kho đầu kì 2.000 xe. Chi phí lưu kho 300.000 đồng/xe vào cuối tháng. Kho không giới hạn. Lập mô hình quy hoạch tuyến tính để tìm số lượng sản xuất và lưu kho trong 12 tháng sao cho đáp ứng nhu cầu và giảm thiểu chi phí.",
+            reference: "Dùng biến sản xuất thường r_t, làm thêm o_t, tồn kho I_t. Đơn vị nên thống nhất theo nghìn xe. Ràng buộc cân bằng I_t=I_{t-1}+r_t+o_t-d_t, I_0=2. Năng lực r_t<=30. Các biến không âm. Mục tiêu min sum 3*r_t + 3.2*o_t + 0.3*I_t nếu đơn vị triệu/xe và nghìn xe."
+          },
+          {
+            kind: "exercise",
+            points: 6,
+            text: "Cho quy hoạch tuyến tính (P): Max z = 2x1 + x2; x1 - x2 <= 3; x1 + 2x2 <= 6; -x1 + 2x2 <= 2; x1, x2 >= 0. a) Giải bằng phương pháp thích hợp. b) Viết dạng đối ngẫu và dùng kết quả câu a tìm nghiệm tối ưu đối ngẫu. c) Dự đoán thay đổi giá trị tối ưu nếu tăng vế phải ràng buộc 1 từ 3 lên 4. d) Phân tích độ nhạy hệ số của x1 trong hàm mục tiêu. e) Phân tích độ nhạy vế phải ràng buộc 3. f) Tìm nghiệm tối ưu nếu thêm điều kiện biến nguyên.",
+            reference: "Cần giải P, xác định ràng buộc chặt, viết đối ngẫu min 3y1+6y2+2y3 với y>=0 và các ràng buộc theo A^T y >= c. Dùng bổ đề bù và bóng giá để phân tích độ nhạy. Khi thêm nguyên, xét các điểm nguyên khả thi và chọn z lớn nhất."
+          },
+          {
+            kind: "design",
+            points: 2,
+            text: "Trước ngày thi, còn n chương chưa kịp học. Chương i có mức quan trọng p_i, thời gian học t_i. Một số cặp chương trong tập C không thể xuất hiện đồng thời trong bài thi. Tổng thời gian ôn là T. Sinh viên muốn chọn một số chương để học sao cho khả năng trúng đề cao nhất. a) Mô hình hóa dưới dạng quy hoạch nguyên tuyến tính. b) Nêu ý tưởng thiết kế một thuật toán metaheuristic giải bài toán trên.",
+            reference: "Biến x_i thuộc {0,1}; max sum p_i x_i; sum t_i x_i <= T; x_i+x_j<=1 với mọi cặp (i,j) thuộc C. Metaheuristic: GA mã hóa xâu bit, fitness là tổng p trừ phạt thời gian/xung đột; hoặc local search đổi chọn/bỏ chương; điều kiện dừng theo số vòng lặp."
+          }
+        ]
+      },
+      {
+        id: "ORG-2020-2021-HK1",
+        title: "Đề gốc - Học kì 1 năm học 2020-2021",
+        label: "Đề gốc",
+        sourceFile: "de-thi-toi-uu-hoa-ky-1-nam-hoc-2020-2021-uet-793.pdf",
+        sourceImages: ["extracted_exam_images/de_thi_toi_uu_hoa_ky_1_nam_hoc_2020_2021_uet_793_p1_img1.jpg"],
+        tags: ["mô hình hóa", "đơn hình", "đối ngẫu", "TSP biến thể"],
+        questions: [
+          {
+            kind: "exercise",
+            points: 3,
+            text: "Một công ty sản xuất 2 sản phẩm A và B sử dụng máy X và Y. A cần 15 phút trên X và 25 phút trên Y. B cần 7 phút trên X và 45 phút trên Y. Nhu cầu tuần tới: A không vượt quá 37, B không vượt quá 14. Máy X tối đa 20 giờ, máy Y tối đa 15 giờ. Lợi nhuận A là 10 đô la, B là 4 đô la. 1) Mô hình hóa và đề xuất phương pháp giải phù hợp. 2) Nếu muốn sản xuất tối thiểu 5 đơn vị mỗi loại, đề xuất phương án tối ưu.",
+            reference: "Biến x,y là số sản phẩm A,B. Max 10x+4y. Ràng buộc 15x+7y<=1200, 25x+45y<=900, x<=37, y<=14, x,y>=0; thêm x>=5,y>=5 cho phần 2. Vì 2 biến, dùng đồ thị; nếu yêu cầu nguyên thì xét điểm nguyên."
+          },
+          {
+            kind: "exercise",
+            points: 3,
+            text: "Cho (P1): Maximize 2x + 3y + 5z; x + 4y - 4z <= 8; 4x + y - z >= 4; x - y + 4z <= 5; x >= 0, y >= 0, z <= 0. 1) Chuyển (P1) về dạng chuẩn tắc. 2) Giải bằng bảng đơn hình. 3) Viết dạng đối ngẫu của (P1).",
+            reference: "Cần đổi z<=0 thành z'=-z>=0, xử lý ràng buộc >= bằng biến thừa/biến giả nếu dùng đơn hình pha 1, rồi lập bảng. Đối ngẫu phải chú ý dấu ràng buộc và dấu biến."
+          },
+          {
+            kind: "design",
+            points: 3,
+            text: "Một người bán hàng có tập khách hàng, phục vụ mỗi khách hàng thu lợi nhuận p_i. Do giới hạn thời gian, không thể gặp tất cả. Cho n điểm, điểm 1 là điểm bắt đầu có p_1=0, chi phí đi từ i sang j là c_ij. Tìm chu trình bắt đầu và kết thúc tại 1, tổng chi phí không vượt quá L, sao cho tổng lợi nhuận thu được lớn nhất. Mô hình hóa bài toán.",
+            reference: "Đây là biến thể orienteering/profitable tour. Có thể dùng biến x_ij chọn cung đi, y_i chọn khách. Max sum p_i y_i. Ràng buộc chi phí sum c_ij x_ij <= L, cân bằng luồng vào/ra, y_1=1, nếu y_i=1 thì có đúng một cung vào/ra, loại chu trình con."
+          }
+        ]
+      },
+      {
+        id: "ORG-2021-2022-LAN2",
+        title: "Đề gốc - Học kì 2 năm học 2021-2022 lần 2",
+        label: "Đề gốc",
+        sourceFile: "de-thi-toi-uu-hoa-lan-2-ky-2-nam-hoc-2021-2022-uet-794.pdf",
+        sourceImages: ["extracted_exam_images/de_thi_toi_uu_hoa_lan_2_ky_2_nam_hoc_2021_2022_uet_794_p1_img1.jpg"],
+        tags: ["leo đồi", "đa mục tiêu", "đồ thị", "đơn hình"],
+        questions: [
+          {
+            kind: "theory",
+            points: 3,
+            text: "Trình bày thuật toán leo đồi. Sự khác biệt giữa hai chiến lược “tốt nhất” và “tốt hơn” trong thuật toán leo đồi.",
+            reference: "Nêu lời giải ban đầu, lân cận, bước cải thiện, điều kiện dừng. Tốt nhất: xét toàn bộ lân cận chọn cải thiện lớn nhất. Tốt hơn: nhận ứng viên đầu tiên cải thiện, nhanh hơn nhưng phụ thuộc thứ tự duyệt."
+          },
+          {
+            kind: "theory",
+            points: 2,
+            text: "Lấy ví dụ bài toán tối ưu đa mục tiêu? Trình bày các cách tiếp cận tối ưu đa mục tiêu mà em biết?",
+            reference: "Ví dụ tối ưu chi phí và thời gian giao hàng, hoặc lợi nhuận và rủi ro. Cách tiếp cận: Pareto, mục tiêu chính + ràng buộc cho mục tiêu phụ, tổng trọng số."
+          },
+          {
+            kind: "exercise",
+            points: 5,
+            text: "Cho hệ tuyến tính: Max z = 5x + 6y; x + y <= 10; x + 3y <= 20; x <= 6; x >= 0; y >= 0. 1) Giải bằng phương pháp đồ thị. 2) Giải bằng phương pháp bảng đơn hình.",
+            reference: "Điểm cực biên: (0,0), (6,0), (6,4), (5,5), (0,20/3). Giá trị z: 0, 30, 54, 55, 40. Tối ưu tại (5,5), z=55. Đơn hình: thêm biến bù cho ba ràng buộc và xoay đến cơ sở tối ưu."
+          }
+        ]
+      }
+    ];
+
+    const THEORY_BANK = [
+      ["Định nghĩa bài toán tối ưu tổng quát và giải thích vai trò của hàm mục tiêu, biến quyết định, tập phương án chấp nhận được.", "Cần nêu f(x)->max/min, x thuộc X; f là mục tiêu, x là quyết định, X là tập khả thi."],
+      ["Trình bày quy trình vận trù học từ xác định bài toán đến triển khai và đánh giá kết quả.", "Nêu 6 bước: xác định, quan sát, mô hình hóa, chọn giải pháp, biểu diễn kết quả, triển khai/đánh giá."],
+      ["Phân biệt tối ưu liên tục, tối ưu tổ hợp và bài toán hỗn hợp. Cho ví dụ mỗi loại.", "Liên tục: biến trong R^n; tổ hợp: tập hữu hạn/rời rạc; hỗn hợp có cả hai."],
+      ["Trình bày các bước mô hình hóa một bài toán thực tế thành bài toán tối ưu.", "Biến quyết định, mục tiêu, ràng buộc, tham số, kiểm định mô hình."],
+      ["Định nghĩa lớp P, NP, NP-khó và NP-đầy đủ. Vì sao TSP thường được dùng làm bài toán chuẩn?", "P giải đa thức; NP kiểm chứng đa thức; NP-khó mọi NP dẫn về; NP-đầy đủ vừa NP-khó vừa thuộc NP; TSP là bài toán chuẩn khó."],
+      ["Giải thích khái niệm dẫn về đa thức và ý nghĩa khi nói bài toán A khó hơn bài toán B.", "B dẫn về A nếu giải A đa thức thì giải B đa thức; A ít nhất khó bằng B."],
+      ["Thuật toán epsilon-xấp xỉ tuyệt đối là gì? Nêu ý nghĩa của bất đẳng thức |OPT(I)-H(I)| <= epsilon.", "Nghiệm gần đúng cách tối ưu không quá epsilon cho mọi thể hiện."],
+      ["Trình bày heuristic cấu trúc và nêu ưu nhược điểm.", "Xây lời giải tuần tự không quay lui; nhanh, dễ dùng; phụ thuộc quy tắc, ít bảo đảm chất lượng."],
+      ["Trình bày thuật toán láng giềng gần nhất cho TSP và nhận xét chất lượng lời giải.", "Từ đỉnh hiện tại chọn đỉnh chưa thăm gần nhất; nhanh nhưng có thể kém tối ưu."],
+      ["Nêu hai quy tắc heuristic thường dùng cho bài toán tô màu đồ thị.", "Chọn đỉnh bậc lớn nhất; chọn đỉnh còn ít khả năng tô màu nhất; tô màu nhỏ nhất hợp lệ."],
+      ["Trình bày tìm kiếm địa phương/leo đồi và khái niệm lân cận k-thay đổi.", "Bắt đầu từ nghiệm khả thi, cải thiện qua lân cận; k-thay đổi khác tối đa k thành phần."],
+      ["So sánh chiến lược tốt nhất và tốt hơn trong tìm kiếm địa phương.", "Tốt nhất duyệt toàn bộ lân cận; tốt hơn nhận ứng viên cải thiện đầu tiên."],
+      ["GRASP là gì và kết hợp heuristic cấu trúc với tìm kiếm cục bộ như thế nào?", "Lặp: xây lời giải bằng greedy randomized rồi local search cải tiến."],
+      ["Trình bày ý tưởng chính của thuật toán di truyền.", "Quần thể, chọn lọc tự nhiên, cá thể thích nghi cao được chọn để lai ghép/đột biến qua nhiều thế hệ."],
+      ["Khi áp dụng GA, vì sao bước chọn cấu trúc nhiễm sắc thể quan trọng?", "Mã hóa quyết định không gian tìm kiếm và khả năng thiết kế toán tử hợp lệ."],
+      ["Trình bày chọn lọc bánh xe xổ số trong GA.", "Tính fitness tổng F, xác suất p_i=eval_i/F, xác suất tích lũy q_i, chọn bằng số ngẫu nhiên."],
+      ["Giải thích toán tử lai ghép và đột biến trong GA.", "Lai ghép trộn gene hai cha mẹ; đột biến thay đổi gene để duy trì đa dạng."],
+      ["Các tham số chính của GA là gì và ảnh hưởng ra sao?", "Kích thước quần thể, pc, pm, số thế hệ, điều kiện dừng; ảnh hưởng đa dạng, hội tụ, thời gian."],
+      ["Có thể dùng heuristic cấu trúc và tìm kiếm cục bộ vào giai đoạn nào của GA?", "Heuristic để khởi tạo hoặc sửa nghiệm; local search sau lai/đột biến tạo memetic algorithm."],
+      ["Nêu ưu điểm và hạn chế của GA so với phương pháp truyền thống.", "Tốt cho hàm phức tạp/nhiều cực trị/không trơn; ít bảo đảm, có thể kém phương pháp chuyên biệt."],
+      ["Trình bày ý tưởng tự nhiên của ACO.", "Kiến chọn đường, đường ngắn có mùi tích lũy nhiều hơn, mùi bay hơi giúp khám phá."],
+      ["Kiến nhân tạo khác kiến tự nhiên ở điểm nào trong ACO?", "Có bộ nhớ, biết đỉnh đã thăm, tính chất lượng đường, cập nhật mùi, tuân ràng buộc."],
+      ["Giải thích công thức xác suất chọn bước trong ACO với tau, eta, alpha, beta.", "Xác suất tỉ lệ tau^alpha eta^beta; tau là mùi, eta heuristic, alpha/beta điều chỉnh ảnh hưởng."],
+      ["Trình bày quy tắc bay hơi và cập nhật mùi trong Ant System.", "tau <- (1-rho)tau rồi cộng Delta tau trên cạnh thuộc lời giải; lời giải tốt thường cộng nhiều hơn."],
+      ["Mô tả lược đồ ACO giải TSP.", "Khởi tạo mùi/kiến; kiến xây tour; cập nhật mùi; lưu tour tốt nhất; dừng."],
+      ["ACS khác Ant System ở những điểm chính nào?", "Khai thác mạnh hơn, cập nhật toàn cục trên lời giải tốt nhất, cập nhật cục bộ để tăng khám phá."],
+      ["MMAS giải quyết hiện tượng tắc nghẽn mùi như thế nào?", "Giới hạn tau trong [tau_min,tau_max], khởi tạo tau_max, tái khởi tạo khi tắc nghẽn."],
+      ["SMMAS đơn giản hóa cập nhật mùi so với MMAS/ACS như thế nào?", "Mùi tiến trơn về cận, ít phụ thuộc hàm lượng mùi theo chất lượng lời giải."],
+      ["Khi áp dụng ACO, cần chọn thông tin heuristic như thế nào?", "Phụ thuộc bài toán; tốt thì tăng hiệu quả, không có thì có thể đặt bằng nhau và dựa vào mùi."],
+      ["Vì sao ACO thường kết hợp với tìm kiếm cục bộ?", "Local search sửa bước đi sai và cải thiện lời giải do kiến xây dựng."],
+      ["Nêu dạng tổng quát của quy hoạch tuyến tính.", "Hàm mục tiêu tuyến tính, ràng buộc tuyến tính, biến thường không âm."],
+      ["Trình bày phương pháp đồ thị giải QHTT hai biến.", "Vẽ miền khả thi, tìm điểm cực biên, tính mục tiêu, chọn tốt nhất."],
+      ["Bài toán QHTT chính tắc cần thỏa các điều kiện nào?", "Biến không âm, ràng buộc đẳng thức, vế phải không âm, có biến cơ sở đơn vị."],
+      ["Ý nghĩa của Delta_j = c_j - z_j trong bảng đơn hình là gì?", "Số gia mục tiêu khi tăng biến j; với max, Delta_j>0 nghĩa còn cải thiện được."],
+      ["Trong đơn hình, khi nào kết luận hàm mục tiêu không bị chặn?", "Có cột vào cơ sở nhưng mọi hệ số cột xoay không dương nên không chọn được hàng xoay."],
+      ["Trình bày quy tắc lập bài toán đối ngẫu cho bài toán Max dạng chuẩn.", "Max Ax<=b, x>=0 thành Min b^T y, A^T y>=c, y>=0."],
+      ["Nêu tính chất đối ngẫu yếu và ý nghĩa kinh tế.", "Với x,y khả thi có z(x)<=u(y); chi phí định giá tài nguyên không thấp hơn lợi nhuận sản xuất."],
+      ["Cách đưa ràng buộc <=, >=, biến không dương và biến tự do về dạng chính tắc.", "<= thêm biến bù; >= trừ biến thừa/biến giả; x<=0 đổi x=-x'; biến tự do x=x+-x-."],
+      ["Phương án tối ưu của bài toán đối ngẫu có thể liên hệ với bảng đơn hình tối ưu ra sao?", "Có thể đọc bóng giá/biến đối ngẫu từ bảng tối ưu; dùng bổ đề bù để xác định."],
+      ["Phân biệt tối ưu toàn cục và tối ưu địa phương trong bài toán phi tuyến.", "Toàn cục tốt nhất trên D; địa phương tốt nhất trong lân cận đủ nhỏ."],
+      ["Điều kiện cần để hàm hai biến đạt cực trị không điều kiện là gì?", "Nếu khả vi, các đạo hàm riêng cấp một bằng 0 tại điểm cực trị."],
+      ["Trình bày tiêu chuẩn Hessian cho cực trị hàm hai biến.", "D=AC-B^2; D>0,A>0 cực tiểu; D>0,A<0 cực đại; D<0 yên ngựa."],
+      ["Phương pháp nhân tử Lagrange dùng cho dạng bài nào?", "Cực trị có ràng buộc đẳng thức; lập L=f+sum lambda g và giải hệ điểm dừng."],
+      ["Trình bày phương pháp gradient đường dốc nhất cho bài toán min không ràng buộc.", "x_{k+1}=x_k-alpha_k grad f(x_k), dừng khi gradient nhỏ."],
+      ["Tốc độ học alpha ảnh hưởng thế nào trong gradient descent?", "Quá nhỏ hội tụ chậm; quá lớn dễ dao động hoặc phân kỳ."],
+      ["Tư tưởng của phương pháp hàm phạt là gì?", "Thay bài toán có ràng buộc bằng bài toán không ràng buộc cộng phần phạt vi phạm."],
+      ["Trình bày phương pháp Monte Carlo cho tối ưu toàn cục gần đúng.", "Sinh ngẫu nhiên điểm trong miền, giữ điểm tốt nhất, lặp N lần."],
+      ["Định nghĩa tối ưu Pareto trong bài toán đa mục tiêu.", "Không tồn tại nghiệm khác cải thiện ít nhất một mục tiêu mà không làm xấu mục tiêu nào."],
+      ["Phương pháp trọng số ưu tiên trong tối ưu đa mục tiêu hoạt động ra sao?", "Chọn p_i>0, sum p_i=1, tối ưu tổng p_i f_i(x)." ],
+      ["Cách đưa mục tiêu thứ yếu vào ràng buộc trong tối ưu đa mục tiêu là gì?", "Chọn mục tiêu chính để tối ưu, đặt f_i(x)>=c_i hoặc <=c_i cho mục tiêu phụ." ]
+    ].map((item, index) => ({
+      id: `T${String(index + 1).padStart(2, "0")}`,
+      kind: "theory",
+      points: 1.5,
+      text: item[0],
+      reference: item[1]
+    }));
+
+    const EXERCISE_BANK = [
+      ["Giải bằng phương pháp đồ thị: max z=3x+5y, x+2y<=12, 3x+y<=15, x,y>=0.", "Tìm các đỉnh miền khả thi: (0,0), (5,0), giao hai đường, (0,6). So sánh z."],
+      ["Giải bằng phương pháp đồ thị: max z=4x+3y, x+y<=9, 2x+y<=12, x<=5, x,y>=0.", "Liệt kê điểm cực biên gồm các giao của ràng buộc và trục, tính z từng điểm."],
+      ["Đưa về chính tắc và giải đơn hình: max z=5x1+4x2, 6x1+4x2<=24, x1+2x2<=6, x1,x2>=0.", "Thêm biến bù s1,s2; lập bảng cơ sở ban đầu s1,s2; xoay theo Delta_j>0."],
+      ["Đưa bài toán có ràng buộc >= về dạng dùng đơn hình pha 1: max z=2x+y, x+y>=4, x+2y<=8, x,y>=0.", "Trừ biến thừa và thêm biến giả cho ràng buộc >=; dùng pha 1 tìm phương án khả thi."],
+      ["Lập mô hình sản xuất hai sản phẩm A,B với lợi nhuận 7 và 5. A dùng 3 giờ máy và 2 kg vật liệu; B dùng 1 giờ máy và 4 kg vật liệu. Có 60 giờ máy và 80 kg vật liệu.", "Biến x,y; max 7x+5y; 3x+y<=60; 2x+4y<=80; x,y>=0."],
+      ["Lập mô hình tồn kho 4 tháng với nhu cầu d=[20,30,25,35], sản xuất thường tối đa 25/tháng, làm thêm không giới hạn, chi phí thường 4, làm thêm 6, tồn kho 1.", "Biến r_t,o_t,I_t; cân bằng I_t=I_{t-1}+r_t+o_t-d_t; r_t<=25; min tổng chi phí."],
+      ["Lập mô hình vận tải từ 2 kho đến 3 điểm tiêu thụ với cung a_i, cầu b_j và chi phí c_ij.", "Biến x_ij; min sum c_ij x_ij; ràng buộc cung sum_j x_ij<=a_i; cầu sum_i x_ij>=b_j; x>=0."],
+      ["Viết đối ngẫu của max z=3x1+2x2, x1+x2<=4, 2x1+x2<=5, x>=0.", "Đối ngẫu min 4y1+5y2; y1+2y2>=3; y1+y2>=2; y>=0."],
+      ["Dùng đối ngẫu yếu kiểm tra một cặp nghiệm khả thi có thể tối ưu hay không.", "Tính z(x) và u(y); nếu bằng nhau và cả hai khả thi thì tối ưu."],
+      ["Phân tích nhanh khi tăng vế phải một ràng buộc đang không chặt trong nghiệm tối ưu đồ thị.", "Nếu ràng buộc không chặt còn dư, tăng RHS nhỏ thường không đổi nghiệm và giá trị tối ưu."],
+      ["Giải bài toán QHTT hai biến rồi xét thêm điều kiện x,y nguyên.", "Giải liên tục trước; sau đó liệt kê điểm nguyên khả thi gần nghiệm và so sánh mục tiêu."],
+      ["Tìm và phân loại cực trị của f(x,y)=x^3+y^3-3xy.", "Điểm dừng (0,0),(1,1); Hessian cho (0,0) yên ngựa, (1,1) cực tiểu."],
+      ["Phân loại điểm dừng của f(x,y)=x^2+xy+y^2-4x-6y.", "Giải gradient tuyến tính, Hessian [[2,1],[1,2]] dương xác định nên cực tiểu."],
+      ["Dùng Lagrange tìm cực đại xy với x+y=12, x,y>=0.", "L=xy+lambda(x+y-12), suy ra x=y=6, giá trị 36."],
+      ["Thực hiện một bước gradient descent cho f(x1,x2)=x1^2+25x2^2 tại x0=(1,1), alpha=0.02.", "grad=(2,50); x1=(1,1)-0.02(2,50)=(0.96,0)."],
+      ["Viết hàm phạt cho bài toán min x^2+y^2 với x+y>=1.", "g=1-x-y<=0; M=x^2+y^2+(1/beta)max(0,1-x-y)^2."],
+      ["Mô tả thuật toán Monte Carlo cho max f(x,y) trên D: x^2+y^2<=1.", "Sinh trong hộp [-1,1]^2, loại điểm ngoài đĩa, giữ điểm có f lớn nhất."],
+      ["Xét các phương án A(5,8), B(6,7), C(4,9), D(6,8) với hai mục tiêu đều cần max. Xác định phương án bị trội.", "D trội A và B vì không kém và tốt hơn ít nhất một mục tiêu; C không bị D trội ở mục tiêu 2 nếu 9>8."],
+      ["Dùng trọng số 0.6 và 0.4 để chọn phương án tốt nhất từ ba phương án có giá trị mục tiêu cho trước.", "Tính 0.6f1+0.4f2 cho từng phương án và chọn lớn nhất."],
+      ["Áp dụng heuristic bậc lớn nhất để tô màu một đồ thị nhỏ do đề cho.", "Tính bậc, sắp thứ tự, tô màu nhỏ nhất hợp lệ; kiểm tra cạnh không cùng màu."],
+      ["Thiết kế GA cho TSP.", "Mã hóa hoán vị thành phố; fitness nghịch đảo độ dài tour; lai ghép giữ hoán vị; đột biến đổi chỗ; dừng theo thế hệ."],
+      ["Thiết kế GA cho bài toán chọn chương ôn thi có thời gian T và cặp xung đột.", "Xâu bit x_i; fitness=sum p_i trừ phạt vượt T/xung đột; lai/đột biến bit; sửa nghiệm."],
+      ["Thiết kế ACO cho TSP.", "Mùi trên cạnh; eta=1/d; kiến xây tour không lặp đỉnh; cập nhật mùi theo độ dài tour."],
+      ["Tính xác suất ACO khi tau_AB=2, tau_AC=1, d_AB=4, d_AC=8, alpha=1, beta=2.", "eta_AB=1/4, eta_AC=1/8; trọng số 2/16=0.125 và 1/64=0.015625; chuẩn hóa."],
+      ["Thiết kế local search cho bài toán n quân hậu.", "Biểu diễn mỗi cột một quân; lân cận đổi hàng của một quân; mục tiêu giảm số cặp tấn công."],
+      ["Thiết kế local search 2-opt cho TSP.", "Lân cận đảo đoạn giữa hai cạnh; nhận tour ngắn hơn theo tốt nhất hoặc tốt hơn."],
+      ["Thiết kế GRASP cho tô màu đồ thị.", "Mỗi vòng xây màu bằng greedy ngẫu nhiên có kiểm soát, sau đó local search giảm xung đột/số màu."],
+      ["Lập mô hình thuê kho và sản xuất khi có chi phí tồn kho cuối tháng.", "Dùng cân bằng tồn kho theo tháng và mục tiêu min chi phí sản xuất + tồn kho."],
+      ["Mô hình hóa bài toán người bán hàng thu lợi nhuận với giới hạn quãng đường L.", "Biến y_i chọn khách, x_ij chọn cung; max sum p_i y_i; chi phí <=L; cân bằng luồng; loại chu trình con."],
+      ["Mô hình chọn chương ôn thi với cặp chương không xuất hiện đồng thời.", "x_i nhị phân; max sum p_i x_i; sum t_i x_i<=T; x_i+x_j<=1 với (i,j) trong C."],
+      ["Viết đối ngẫu cho bài toán Max có một ràng buộc >= và một biến tự do.", "Cần dùng quy tắc dấu: ràng buộc >= tạo biến đối ngẫu <=0; biến tự do tạo ràng buộc đối ngẫu =."],
+      ["Chuyển biến z<=0 và biến w tự do về biến không âm.", "z=-z', z'>=0; w=w^+-w^-, w^+,w^- >=0."],
+      ["Giải đồ thị bài: max z=4x+6y, x+y<=12, x+2y<=20, x<=10, y<=10.", "Tối ưu tại (4,8), z=64."],
+      ["Giải đồ thị bài: max z=2x+3y, -x+2y<=10, 2x+y<=30, x+3y<=60, x,y>=0.", "Tối ưu tại (10,10), z=50."],
+      ["Giải đồ thị bài: max z=5x+6y, x+y<=10, x+3y<=20, x<=6, x,y>=0.", "Tối ưu tại (5,5), z=55."],
+      ["So sánh phương pháp đồ thị và đơn hình.", "Đồ thị trực quan cho 2 biến; đơn hình tổng quát hơn, dùng bảng, đi qua các điểm cực biên."],
+      ["Lập mô hình sản xuất có làm thêm giờ với chi phí cao hơn năng lực thường.", "Tách biến sản xuất thường và làm thêm; ràng buộc sản xuất thường <= năng lực; cân bằng nhu cầu."],
+      ["Lập mô hình bài xe đạp 12 tháng như đề 2022-2023.", "r_t,o_t,I_t; I_t=I_{t-1}+r_t+o_t-d_t; r_t<=30; min chi phí sản xuất và lưu kho."],
+      ["Cho bảng giá trị hai mục tiêu, xác định tập Pareto.", "Một phương án bị loại nếu có phương án khác không kém ở mọi mục tiêu và hơn ở ít nhất một mục tiêu."],
+      ["Phân tích vì sao gradient descent có thể dao động khi alpha quá lớn.", "Bước đi vượt qua thung lũng cực tiểu, gradient đổi hướng liên tục làm hàm không giảm ổn định."]
+    ].map((item, index) => ({
+      id: `E${String(index + 1).padStart(2, "0")}`,
+      kind: "exercise",
+      points: 2.5,
+      text: item[0],
+      reference: item[1]
+    }));
+
+    const GENERATED_SPECS = [
+      { theory: [0, 1], exercises: [0, 4] },
+      { theory: [2, 3, 4], exercises: [1, 7] },
+      { theory: [5, 6], exercises: [2, 8, 10] },
+      { theory: [7, 8, 9], exercises: [19, 20] },
+      { theory: [10, 11], exercises: [24, 25] },
+      { theory: [12, 13, 14], exercises: [21, 26] },
+      { theory: [15, 16], exercises: [20, 23, 39] },
+      { theory: [17, 18, 19], exercises: [21, 22] },
+      { theory: [20, 21], exercises: [22, 23] },
+      { theory: [22, 23, 24], exercises: [23, 29] },
+      { theory: [25, 26], exercises: [22, 27, 28] },
+      { theory: [27, 28, 29], exercises: [23, 26] },
+      { theory: [30, 31], exercises: [32, 33] },
+      { theory: [32, 33, 34], exercises: [2, 3] },
+      { theory: [35, 36], exercises: [7, 30, 31] },
+      { theory: [37, 38, 39], exercises: [5, 37] },
+      { theory: [40, 41], exercises: [11, 12, 13] },
+      { theory: [42, 43, 44], exercises: [14, 15] },
+      { theory: [45, 46], exercises: [16, 38] },
+      { theory: [47, 48, 49], exercises: [17, 18] }
+    ];
+
+    function buildGeneratedExams() {
+      return GENERATED_SPECS.map((spec, examIndex) => {
+        const questions = [
+          ...spec.theory.map(index => THEORY_BANK[index]),
+          ...spec.exercises.map(index => EXERCISE_BANK[index])
+        ].map((question, questionIndex) => ({
+          ...question,
+          id: `GEN-${String(examIndex + 1).padStart(2, "0")}-Q${String(questionIndex + 1).padStart(2, "0")}`
+        }));
+
+        return {
+          id: `GEN-${String(examIndex + 1).padStart(2, "0")}`,
+          title: `Đề tạo thêm ${String(examIndex + 1).padStart(2, "0")}`,
+          label: "Tạo thêm",
+          sourceFile: "Tạo từ 6 slide bài giảng và mẫu đề gốc",
+          sourceImages: [],
+          tags: questions.map(q => q.kind === "theory" ? "lý thuyết" : "bài tập"),
+          questions
+        };
+      });
+    }
+
+    function withQuestionIds(exams) {
+      return exams.map(exam => ({
+        ...exam,
+        questions: exam.questions.map((question, index) => ({
+          ...question,
+          id: question.id || `${exam.id}-Q${String(index + 1).padStart(2, "0")}`
+        }))
+      }));
+    }
+
+    const APP_DATA = {
+      exams: [...withQuestionIds(ORIGINAL_EXAMS), ...buildGeneratedExams()]
+    };
+
+    const state = {
+      exam: null,
+      answers: {},
+      results: {},
+      files: {},
+      filter: "all",
+      query: "",
+      submittingIds: new Set(),
+      model: GOOGLE_MODELS[0].id
+    };
+
+    const $ = selector => document.querySelector(selector);
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatText(value) {
+      return escapeHtml(value).replaceAll("\n", "<br>");
+    }
+
+    function draftKey(exam) {
+      return `toi-uu-hoa-draft-${exam.id}`;
+    }
+
+    function unlockApp(apiKey) {
+      GOOGLE_API_KEY = apiKey.trim();
+      $("#apiKeyInput").value = "";
+      $("#apiGate").hidden = true;
+      $("#appShell").hidden = false;
+      init();
+    }
+
+    function lockApp() {
+      GOOGLE_API_KEY = "";
+      $("#appShell").hidden = true;
+      $("#apiGate").hidden = false;
+    }
+
+    function init() {
+      const modelSelect = $("#modelSelect");
+      modelSelect.innerHTML = GOOGLE_MODELS.map(model => `<option value="${model.id}">${model.label}</option>`).join("");
+      modelSelect.value = state.model;
+      modelSelect.addEventListener("change", event => {
+        state.model = event.target.value;
+      });
+      $("#lockButton").addEventListener("click", lockApp);
+      if (!state.exam) {
+        selectExam(APP_DATA.exams[0].id);
+      } else {
+        render();
+      }
+    }
+
+    function getFilteredExams() {
+      const query = state.query.trim().toLowerCase();
+      return APP_DATA.exams.filter(exam => {
+        const typeOk = state.filter === "all"
+          || (state.filter === "original" && exam.label === "Đề gốc")
+          || (state.filter === "generated" && exam.label === "Tạo thêm");
+        const haystack = [exam.title, exam.sourceFile, ...(exam.tags || [])].join(" ").toLowerCase();
+        return typeOk && (!query || haystack.includes(query));
+      });
+    }
+
+    function selectExam(id) {
+      const exam = APP_DATA.exams.find(item => item.id === id);
+      if (!exam) return;
+      state.exam = exam;
+      state.results = {};
+      state.files = {};
+      try {
+        state.answers = JSON.parse(localStorage.getItem(draftKey(exam)) || "{}");
+      } catch {
+        state.answers = {};
+      }
+      render();
+    }
+
+    function saveDraft() {
+      if (!state.exam) return;
+      localStorage.setItem(draftKey(state.exam), JSON.stringify(state.answers));
+    }
+
+    function updateSubmitAvailability(questionId) {
+      const button = document.querySelector(`[data-submit-question="${questionId}"]`);
+      if (!button) return;
+      const hasAnswer = String(state.answers[questionId] || "").trim().length > 0;
+      const hasFiles = (state.files[questionId] || []).length > 0;
+      button.disabled = state.submittingIds.has(questionId) || !(hasAnswer || hasFiles);
+    }
+
+    function render() {
+      renderExamList();
+      renderMain();
+    }
+
+    function renderExamList() {
+      const exams = getFilteredExams();
+      $("#examList").innerHTML = exams.length ? exams.map(exam => {
+        const active = state.exam && state.exam.id === exam.id ? " active" : "";
+        const badgeClass = exam.label === "Tạo thêm" ? "generated" : "original";
+        return `
+          <button type="button" class="exam-tab${active}" data-select-exam="${exam.id}">
+            <span class="badge-row">
+              <span class="badge ${badgeClass}">${escapeHtml(exam.label)}</span>
+              <span class="badge">${exam.questions.length} câu</span>
+            </span>
+            <strong>${escapeHtml(exam.title)}</strong>
+            <small>${escapeHtml(exam.sourceFile)}</small>
+          </button>
+        `;
+      }).join("") : `<div class="empty">Không tìm thấy đề phù hợp.</div>`;
+    }
+
+    function renderMain() {
+      const exam = state.exam;
+      if (!exam) {
+        $("#main").innerHTML = `<div class="empty">Chọn một đề để bắt đầu.</div>`;
+        return;
+      }
+      const imageBlock = exam.sourceImages.length ? `
+        <details>
+          <summary>Ảnh/PDF nguồn của đề</summary>
+          <div class="source-grid">
+            ${exam.sourceImages.map(src => `<img src="${escapeHtml(src)}" alt="Nguồn đề ${escapeHtml(exam.title)}">`).join("")}
+          </div>
+        </details>
+      ` : "";
+      $("#main").innerHTML = `
+        <section class="exam-head">
+          <div class="badge-row">
+            <span class="badge ${exam.label === "Tạo thêm" ? "generated" : "original"}">${escapeHtml(exam.label)}</span>
+            <span class="badge">${exam.questions.length} câu</span>
+            ${(exam.tags || []).slice(0, 6).map(tag => `<span class="badge">${escapeHtml(tag)}</span>`).join("")}
+          </div>
+          <h2>${escapeHtml(exam.title)}</h2>
+          <div class="exam-meta">Nguồn: ${escapeHtml(exam.sourceFile)}</div>
+          <div class="notice">Mỗi câu có thể nộp bằng chữ gõ, ảnh JPG/PNG, hoặc cả hai. Khi có ảnh, prompt sẽ yêu cầu AI OCR chữ viết tay/ký hiệu toán rồi chấm theo câu hỏi và kiến thức môn học.</div>
+          ${imageBlock}
+        </section>
+        <section class="question-list">
+          ${exam.questions.map((question, index) => renderQuestion(exam, question, index)).join("")}
+        </section>
+      `;
+    }
+
+    function renderQuestion(exam, question, index) {
+      const answer = state.answers[question.id] || "";
+      const files = state.files[question.id] || [];
+      const result = state.results[question.id];
+      const submitting = state.submittingIds.has(question.id);
+      const canSubmit = answer.trim() || files.length;
+      const promptPreview = buildTeacherPrompt(exam, question, { preview: true });
+      return `
+        <article class="question-card">
+          <div class="question-top">
+            <div class="question-title">
+              <div class="badge-row">
+                <span class="badge ${question.kind === "exercise" || question.kind === "design" ? "exercise" : ""}">${question.kind === "theory" ? "Lý thuyết" : question.kind === "design" ? "Thiết kế thuật toán" : "Bài tập"}</span>
+                <span class="badge">${Number(question.points || 0).toLocaleString("vi-VN")} điểm</span>
+              </div>
+              <h3>Câu ${index + 1}</h3>
+            </div>
+          </div>
+          <div class="question-text">${formatText(question.text)}</div>
+          <div class="answer-grid">
+            <textarea data-answer="${question.id}" placeholder="Nhập bài làm hoặc ghi chú. Nếu nộp ảnh, có thể để trống phần này.">${escapeHtml(answer)}</textarea>
+            <div class="file-row">
+              <input type="file" data-files="${question.id}" accept="image/png,image/jpeg" multiple>
+              <div class="file-list">${files.length ? files.map(file => `<span>${escapeHtml(file.name)}</span>`).join("") : "Chưa chọn ảnh bài làm."}</div>
+            </div>
+          </div>
+          <div class="question-actions">
+            <button type="button" data-submit-question="${question.id}" ${submitting || !canSubmit ? "disabled" : ""}>${submitting ? "Đang chấm..." : "Nộp câu này"}</button>
+            <button type="button" class="ghost" data-clear-question="${question.id}">Xóa nháp câu</button>
+          </div>
+          <details>
+            <summary>Prompt API chấm câu này</summary>
+            <pre>${escapeHtml(promptPreview)}</pre>
+          </details>
+          ${result ? renderResult(result) : ""}
+        </article>
+      `;
+    }
+
+    function renderResult(result) {
+      const score = Number(result.score_percent ?? 0);
+      const tone = score >= 70 ? "" : score >= 40 ? " weak" : " bad";
+      return `
+        <div class="result${tone}">
+          <h4>Kết quả: ${escapeHtml(result.score_percent ?? "?")}% - ${escapeHtml(result.level || "")}</h4>
+          ${result.ocr_text ? `<div><strong>OCR:</strong> ${formatText(result.ocr_text)}</div>` : ""}
+          ${result.feedback ? `<div><strong>Nhận xét:</strong> ${formatText(result.feedback)}</div>` : ""}
+          ${renderList("Ý đúng", result.matched_points)}
+          ${renderList("Ý thiếu/yếu", result.missing_or_weak_points)}
+          ${renderList("Lỗi tính toán", result.calculation_errors)}
+          ${result.suggested_answer ? `<div><strong>Gợi ý trả lời:</strong> ${formatText(result.suggested_answer)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function renderList(title, items) {
+      if (!Array.isArray(items) || !items.length) return "";
+      return `<div><strong>${title}:</strong><ul>${items.map(item => `<li>${formatText(item)}</li>`).join("")}</ul></div>`;
+    }
+
+    function buildTeacherPrompt(exam, question, options = {}) {
+      const answer = options.preview ? "[Bài làm chữ gõ của sinh viên sẽ được đưa vào đây]" : String(state.answers[question.id] || "");
+      const files = state.files[question.id] || [];
+      return [
+        "Bạn là giáo viên chấm thi môn Tối ưu hóa.",
+        "Tôi là giáo viên chấm thi, đang nhờ bạn đọc bài làm của sinh viên từ chữ gõ và/hoặc ảnh JPG/PNG, sau đó chấm theo thang điểm.",
+        "Hãy OCR ảnh bài làm nếu có. Khi OCR, cố gắng nhận diện tiếng Việt, công thức, bảng đơn hình, biến, ràng buộc và các bước biến đổi. Nếu chữ mờ, hãy ghi rõ phần không chắc.",
+        "Chấm theo ý nghĩa toán học, không yêu cầu trùng hệt câu chữ. Với bài tập tính toán, kiểm tra mô hình, phép biến đổi, điểm cực biên, bảng đơn hình, nghiệm và kết luận.",
+        "Nếu sinh viên đúng một phần, cho điểm tương ứng. Không tự ý cho đúng khi bài làm mâu thuẫn với câu hỏi.",
+        "Trả về duy nhất JSON hợp lệ, không bọc trong markdown.",
+        `=== ĐỀ: ${exam.title} ===`,
+        `=== CÂU HỎI (${question.points || 0} điểm) ===`,
+        question.text,
+        "=== ĐÁP ÁN / RUBRIC THAM CHIẾU ===",
+        question.reference || "Dựa vào kiến thức tham chiếu để tạo đáp án mẫu trước khi chấm.",
+        "=== KIẾN THỨC THAM CHIẾU MÔN TỐI ƯU HÓA ===",
+        COURSE_KNOWLEDGE,
+        "=== BÀI LÀM CHỮ GÕ CỦA SINH VIÊN ===",
+        answer || "[Không có chữ gõ]",
+        "=== ẢNH BÀI LÀM ===",
+        options.preview ? "[Ảnh JPG/PNG nếu sinh viên chọn file sẽ được gửi kèm request]" : (files.length ? `Có ${files.length} ảnh được gửi kèm request.` : "Không có ảnh gửi kèm."),
+        "=== JSON SCHEMA BẮT BUỘC ===",
+        JSON.stringify({
+          ocr_text: "toàn bộ nội dung đọc được từ ảnh; để rỗng nếu không có ảnh",
+          reference_answer: "đáp án mẫu ngắn gọn nhưng đủ ý",
+          score_percent: 0,
+          score_on_question_points: 0,
+          max_score: question.points || 0,
+          accepted: false,
+          level: "tốt / đạt / cần sửa / sai trọng tâm",
+          matched_points: ["các ý đúng"],
+          missing_or_weak_points: ["các ý thiếu hoặc yếu"],
+          calculation_errors: ["lỗi tính toán nếu có"],
+          feedback: "nhận xét ngắn, cụ thể, có tính hướng dẫn",
+          suggested_answer: "bài giải hoặc câu trả lời gợi ý"
+        }, null, 2)
+      ].join("\n");
+    }
+
+    async function submitQuestion(questionId) {
+      const exam = state.exam;
+      const question = exam.questions.find(item => item.id === questionId);
+      if (!question || state.submittingIds.has(questionId)) return;
+      state.submittingIds.add(questionId);
+      render();
+      try {
+        const prompt = buildTeacherPrompt(exam, question);
+        const json = await callGemini(prompt, state.files[questionId] || []);
+        state.results[questionId] = normalizeResult(json, question);
+      } catch (error) {
+        state.results[questionId] = {
+          score_percent: 0,
+          level: "lỗi API",
+          feedback: error.message || String(error),
+          matched_points: [],
+          missing_or_weak_points: ["Không chấm được do lỗi gọi API."],
+          calculation_errors: [],
+          suggested_answer: ""
+        };
+      } finally {
+        state.submittingIds.delete(questionId);
+        render();
+      }
+    }
+
+    function normalizeResult(json, question) {
+      const scorePercent = Math.max(0, Math.min(100, Number(json.score_percent ?? 0)));
+      return {
+        ...json,
+        score_percent: Number.isFinite(scorePercent) ? scorePercent : 0,
+        max_score: question.points || 0
+      };
+    }
+
+    async function callGemini(prompt, files) {
+      const orderedModels = [
+        ...GOOGLE_MODELS.filter(model => model.id === state.model),
+        ...GOOGLE_MODELS.filter(model => model.id !== state.model)
+      ];
+      const parts = [{ text: prompt }];
+      for (const file of files) {
+        const data = await fileToBase64(file);
+        parts.push({
+          inline_data: {
+            mime_type: file.type || "image/jpeg",
+            data
+          }
+        });
+      }
+
+      let lastError = null;
+      for (const model of orderedModels) {
+        try {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.id)}:generateContent?key=${encodeURIComponent(GOOGLE_API_KEY)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts }],
+              generationConfig: {
+                temperature: 0.1,
+                maxOutputTokens: 4096,
+                responseMimeType: "application/json"
+              }
+            })
+          });
+          const payload = await response.json();
+          if (!response.ok) {
+            throw new Error(payload.error?.message || `API lỗi HTTP ${response.status}`);
+          }
+          const text = payload.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("\n") || "";
+          return parseJson(text);
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError || new Error("Không gọi được Gemini API.");
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseJson(text) {
+      const cleaned = String(text || "")
+        .trim()
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```$/i, "")
+        .trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start >= 0 && end > start) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        throw new Error("API không trả về JSON hợp lệ.");
+      }
+    }
+
+    $("#apiKeyForm").addEventListener("submit", event => {
+      event.preventDefault();
+      unlockApp($("#apiKeyInput").value);
+    });
+
+    document.addEventListener("click", event => {
+      const selectButton = event.target.closest("[data-select-exam]");
+      if (selectButton) {
+        selectExam(selectButton.dataset.selectExam);
+        return;
+      }
+
+      const filterButton = event.target.closest("[data-filter]");
+      if (filterButton) {
+        state.filter = filterButton.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(button => {
+          button.classList.toggle("active", button.dataset.filter === state.filter);
+        });
+        renderExamList();
+        return;
+      }
+
+      const submitButton = event.target.closest("[data-submit-question]");
+      if (submitButton) {
+        submitQuestion(submitButton.dataset.submitQuestion);
+        return;
+      }
+
+      const clearButton = event.target.closest("[data-clear-question]");
+      if (clearButton) {
+        const id = clearButton.dataset.clearQuestion;
+        delete state.answers[id];
+        delete state.files[id];
+        delete state.results[id];
+        saveDraft();
+        render();
+      }
+    });
+
+    document.addEventListener("input", event => {
+      const answerId = event.target.dataset.answer;
+      if (!answerId) return;
+      state.answers[answerId] = event.target.value;
+      saveDraft();
+      updateSubmitAvailability(answerId);
+    });
+
+    document.addEventListener("change", event => {
+      const filesId = event.target.dataset.files;
+      if (!filesId) return;
+      const validFiles = Array.from(event.target.files || []).filter(file => /^image\/(png|jpeg)$/.test(file.type));
+      state.files[filesId] = validFiles;
+      render();
+    });
+
+    $("#examSearch").addEventListener("input", event => {
+      state.query = event.target.value;
+      renderExamList();
+    });
+  </script>
+</body>
+</html>
